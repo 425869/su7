@@ -31,6 +31,9 @@ export function treeShareIdentity(storage = localStorage) {
 }
 
 export async function requestTreeShare(input) {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error('云端分享尚未配置后端；本地照片与其他功能可正常使用');
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45_000);
   try {
