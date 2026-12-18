@@ -136,10 +136,10 @@ export class Experience {
 
     const baseDist = this._defaultDistance();
     this.yaw = -Math.PI * 0.85;
-    this.pitch = 0.20;
+    this.pitch = 0.16;
     this.distance = baseDist * 1.22;
     this.targetYaw = -Math.PI / 2;
-    this.targetPitch = 0.36;
+    this.targetPitch = 0.16;
     this.targetDistance = baseDist;
     this.lastPortrait = this._isPortraitPhone();
 
@@ -165,7 +165,7 @@ export class Experience {
     this._handMovingY = false;
 
     this._tmpVec = new THREE.Vector3();
-    this._crownVec = new THREE.Vector3(0, 9.93, 0);
+    this._crownVec = new THREE.Vector3(0, 2.92, 0);
     this._raycaster = new THREE.Raycaster();
     this._ndc = new THREE.Vector2();
     this._hitPlane = new THREE.Plane();
@@ -186,7 +186,7 @@ export class Experience {
   }
 
   _defaultDistance() {
-    return this._isPortraitPhone() ? 22.0 : 23.0;
+    return this._isPortraitPhone() ? 17.0 : 15.5;
   }
 
   _initRenderer() {
@@ -497,7 +497,7 @@ export class Experience {
   resetView() {
     this.focusedPhotoId = null;
     this.targetYaw = -Math.PI / 2;
-    this.targetPitch = 0.36;
+    this.targetPitch = 0.16;
     this.targetDistance = this._defaultDistance();
     this.setMode('TREE');
   }
@@ -512,10 +512,10 @@ export class Experience {
     this.introCompleted = false;
     const baseDist = this._defaultDistance();
     this.yaw = -Math.PI * 0.85;
-    this.pitch = 0.20;
+    this.pitch = 0.16;
     this.distance = baseDist * 1.22;
     this.targetYaw = -Math.PI / 2;
-    this.targetPitch = 0.36;
+    this.targetPitch = 0.16;
     this.targetDistance = baseDist;
     this.onIntroStart();
   }
@@ -535,7 +535,7 @@ export class Experience {
     this._ndc.set(clamp(ndcX, -0.95, 0.95), clamp(ndcY, -0.95, 0.95));
     this._raycaster.setFromCamera(this._ndc, this.camera);
 
-    const centerY = this._isPortraitPhone() ? 5.15 : 4.35;
+    const centerY = this._isPortraitPhone() ? 1.65 : 1.45;
     this._tmpVec.set(0, centerY, 0);
     this.camera.getWorldDirection(this._camDir);
     this._hitPlane.setFromNormalAndCoplanarPoint(this._camDir.negate(), this._tmpVec);
@@ -794,7 +794,7 @@ export class Experience {
     const cy = Math.cos(this.yaw);
     const sy = Math.sin(this.yaw);
 
-    const targetY = this._isPortraitPhone() ? 5.15 : 4.25;
+    const targetY = this._isPortraitPhone() ? 1.65 : 1.45;
     const wide = frameTree && !this.mobile && window.innerWidth > 820
       ? clamp((this.camera.aspect - 1.1) / 0.45, 0, 1)
       : 0;

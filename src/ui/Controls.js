@@ -10,9 +10,9 @@ import {
   exitFullscreen,
 } from './MobileLandscape.js';
 
-const GREETING_STORAGE_KEY = 'galaxy_tree_greeting';
-const BLESSING_STORAGE_KEY = 'galaxy_tree_blessing';
-const DEFAULT_GREETING = 'Merry Christmas';
+const GREETING_STORAGE_KEY = 'su7_greeting';
+const BLESSING_STORAGE_KEY = 'su7_blessing';
+const DEFAULT_GREETING = 'SU7 · 星河座驾';
 
 const DEFAULT_BLESSING = {
   to: 'TO: 亲爱的你',
