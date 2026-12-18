@@ -339,7 +339,7 @@ test('the render path hides the tree during photo fireworks and restores it for 
     fireworkCountdown: true,
   });
   experience._renderFrame();
-  assert.equal(experience.treeParticles.starPoints.visible, true);
+  assert.equal(experience.treeParticles.starPoints.visible, false);
 
   experience.fireworkCountdown = false;
   scenes.length = 0;
@@ -352,14 +352,14 @@ test('the render path hides the tree during photo fireworks and restores it for 
   assert.deepEqual(scenes, [experience.scene, experience.postScene, experience.photoFireworks.scene]);
 
   experience._renderFrame(false);
-  assert.equal(experience.treeParticles.starPoints.visible, true);
+  assert.equal(experience.treeParticles.starPoints.visible, false);
   experience._renderFrame();
   assert.equal(experience.treeParticles.starPoints.visible, false);
   experience.photoFireworks.hasPhotos = false;
   experience.photoFireworks.scene.visible = false;
   experience._renderFrame();
   assert.equal(experience.treeParticles.uniforms.u_treeVisible.value, true);
-  assert.equal(experience.ribbonMesh.mesh.visible, true);
+  assert.equal(experience.ribbonMesh.mesh.visible, false);
   experience.treeParticles.dispose();
 });
 

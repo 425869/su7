@@ -186,7 +186,7 @@ export class Experience {
   }
 
   _defaultDistance() {
-    return this._isPortraitPhone() ? 17.0 : 15.5;
+    return this._isPortraitPhone() ? 29.0 : 15.5;
   }
 
   _initRenderer() {
@@ -854,7 +854,7 @@ export class Experience {
   _renderFrame(drawPhotoFireworks = true) {
     const hideTree = drawPhotoFireworks && this.photoFireworks.hasPhotos && !this.fireworkCountdown;
     this.treeParticles.setTreeVisible(!hideTree);
-    this.ribbonMesh.mesh.visible = !hideTree;
+    this.ribbonMesh.mesh.visible = false; // No Christmas ribbon on the vehicle.
 
     // 1. 场景主渲染 -> mainTarget
     this.renderer.setRenderTarget(this.mainTarget);

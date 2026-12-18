@@ -181,7 +181,7 @@ void main() {
     pTree.x += sin(u_time * 0.39 + aPhase) * 0.85;
     pTree.z += cos(u_time * 0.28 + aPhase * 0.81) * 0.48;
   } else if (kind == 1 || kind == 2 || kind == 3 || kind == 7 || kind == 8 || kind == 10 || kind == 11) {
-    float spin = u_time * ((pTree.y < 0.40) ? 0.014 : 0.065);
+    float spin = treeBody ? 0.0 : u_time * 0.014;
     pTree.xz = rot2(pTree.xz, spin);
     float taper = clamp((9.50 - pTree.y) / 2.5, 0.0, 1.0);
     pTree.xz += 0.012 * taper * vec2(sin(u_time * 1.2 + aPhase), cos(u_time * 1.1 + aPhase));
@@ -212,7 +212,7 @@ void main() {
       introFade = floorP;
       introScale = mix(0.45, 1.0, floorP);
     } else {
-      float h = clamp((position.y - 0.5) / 9.2, 0.0, 1.0);
+      float h = clamp((position.x + 5.0) / 10.0, 0.0, 1.0);
       float front = smoothstep(0.14, 0.78, u_intro);
       float appear = smoothstep(h - 0.07, h + 0.06, front * 1.07);
       if (appear <= 0.001) {
@@ -1095,8 +1095,8 @@ export class TreeParticles {
 
   setTreeVisible(visible) {
     this.uniforms.u_treeVisible.value = visible;
-    this.starPoints.visible = visible;
-    this.starDepthPoints.visible = visible;
+    this.starPoints.visible = false;
+    this.starDepthPoints.visible = false;
   }
 
   update(dt, elapsed, pixelScale, scatterFactor, introProgress = 1, countdown = -1, countdownRestore = 0) {
@@ -1143,6 +1143,7 @@ export class TreeParticles {
   }
 
   starBodyDepthAtNDC(camera, ndcX, ndcY, width, height, hardwarePointLimit) {
+    if (!this.starPoints.visible) return Infinity;
     const u = this.starUniforms;
     const reveal = smooth((u.u_intro.value - 0.70) / 0.22) * u.u_countdownVisibility.value;
     if (reveal <= 0.001) return Infinity;
