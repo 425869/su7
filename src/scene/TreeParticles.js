@@ -923,13 +923,11 @@ export class TreeParticles {
       const a = rng.between(0, TAU);
       add(r * Math.cos(a), rng.normal(0.4, 0.18), r * Math.sin(a), 0, rng.between(0.9, 1.25), 0.1, rng.between(0.055, 0.11), 7);
     }
-    add(0, 0.35, 0, 0, 0.55, 0.0, 1.45, 6);
-    add(0, 0.39, 0, 0, 1.05, 0.2, 0.52, 6);
 
     // SU7-style electric sedan silhouette: layered luminous body panels, glazing, wheels and light signatures.
     // Coordinates use X for vehicle length, Y for height, and Z for width.
     const roofProfile = (x) => {
-      const pts = [[-5.0, 1.02], [-4.3, 1.58], [-2.2, 1.68], [-1.05, 2.55], [0.45, 2.68], [1.72, 1.72], [4.45, 1.48], [5.0, 1.02]];
+      const pts = [[-5.0, 1.02], [-4.75, 1.20], [-4.25, 1.43], [-3.15, 1.56], [-2.25, 1.68], [-1.15, 2.48], [-0.55, 2.62], [0.42, 2.61], [1.18, 2.20], [2.08, 1.70], [3.45, 1.55], [4.55, 1.34], [5.0, 1.05]];
       for (let j = 0; j < pts.length - 1; j++) {
         if (x <= pts[j + 1][0]) {
           const f = (x - pts[j][0]) / (pts[j + 1][0] - pts[j][0]);
@@ -941,10 +939,17 @@ export class TreeParticles {
     const bodyWidth = (x) => 1.12 + 0.38 * Math.sin(Math.PI * clamp((x + 5) / 10, 0, 1));
 
     // Main side skins and lower sill, dense enough to read as a glowing solid car at distance.
-    for (let i = 0; i < n(34000); i++) {
+    for (let i = 0; i < n(42000); i++) {
       const x = rng.between(-4.95, 4.95);
       const top = roofProfile(x);
       const y = rng.between(0.78, top);
+      // Sculpt visible wheel arches instead of allowing the luminous body to fill over the tires.
+      let insideWheelArch = false;
+      for (const wx of [-3.0, 3.0]) {
+        const dx = x - wx;
+        if (Math.abs(dx) < 0.79 && y < 0.80 + Math.sqrt(Math.max(0, 0.78 * 0.78 - dx * dx))) insideWheelArch = true;
+      }
+      if (insideWheelArch) continue;
       const z = (rng.rand() < 0.5 ? -1 : 1) * (bodyWidth(x) + rng.normal(0, 0.018));
       const role = rng.pick([0, 1, 2, 3], [0.40, 0.22, 0.28, 0.10]);
       add(x, y, z, role, rng.between(0.46, 1.0), 0.22, rng.between(0.045, 0.105), 1);
@@ -967,20 +972,30 @@ export class TreeParticles {
     }
     // Four detailed turbine wheels: luminous sidewall rings, spokes and hubs.
     for (const side of [-1, 1]) {
-      for (const wx of [-3.15, 3.15]) {
-        for (let i = 0; i < n(3800); i++) {
+      for (const wx of [-3.0, 3.0]) {
+        // Twin tire sidewall rings and a five-spoke aero wheel with a crisp hub.
+        for (let i = 0; i < n(2600); i++) {
           const a = rng.between(0, TAU);
-          const r = rng.between(0.48, 0.73);
-          const x = wx + Math.cos(a) * r;
-          const y = 0.78 + Math.sin(a) * r;
-          const z = side * 1.47;
-          const spoke = Math.abs(Math.sin(a * 5)) < 0.17;
-          add(x, y, z, spoke ? 2 : 3, rng.between(0.5, 1.2), 0.15, spoke ? rng.between(0.07, 0.13) : rng.between(0.045, 0.085), spoke ? 11 : 1);
+          const ring = rng.rand() < 0.5 ? 0.55 : 0.70;
+          const r = ring + rng.normal(0, 0.018);
+          add(wx + Math.cos(a) * r, 0.80 + Math.sin(a) * r, side * 1.49,
+            ring < 0.6 ? 3 : 2, rng.between(0.55, 1.08), 0.1, rng.between(0.045, 0.085), 1);
         }
-        for (let i = 0; i < n(950); i++) {
+        for (let spoke = 0; spoke < 5; spoke++) {
+          const a = spoke * TAU / 5 + 0.10;
+          for (let i = 0; i < n(280); i++) {
+            const r = rng.between(0.13, 0.57);
+            const spread = (r - 0.13) * 0.10;
+            const aa = a + rng.between(-spread, spread);
+            add(wx + Math.cos(aa) * r, 0.80 + Math.sin(aa) * r, side * 1.51,
+              2, rng.between(0.72, 1.2), 0.06, rng.between(0.055, 0.105), 2);
+          }
+        }
+        for (let i = 0; i < n(700); i++) {
           const a = rng.between(0, TAU);
-          const r = rng.between(0.05, 0.43);
-          add(wx + Math.cos(a) * r, 0.78 + Math.sin(a) * r, side * 1.49, 2, rng.between(0.7, 1.25), 0.1, rng.between(0.045, 0.10), 2);
+          const r = Math.sqrt(rng.rand()) * 0.14;
+          add(wx + Math.cos(a) * r, 0.80 + Math.sin(a) * r, side * 1.52, 4,
+            rng.between(0.72, 1.2), 0.05, rng.between(0.045, 0.08), 2);
         }
       }
     }
