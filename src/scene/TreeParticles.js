@@ -918,11 +918,6 @@ export class TreeParticles {
       add(r * Math.cos(a), rng.between(0.03, 0.12), r * Math.sin(a), role, 1.15 * fade, 0.2, rng.between(0.094, 0.21), 7);
     }
 
-    for (let i = 0; i < n(800); i++) {
-      const r = Math.abs(rng.normal(0.20, 0.11));
-      const a = rng.between(0, TAU);
-      add(r * Math.cos(a), rng.normal(0.4, 0.18), r * Math.sin(a), 0, rng.between(0.9, 1.25), 0.1, rng.between(0.055, 0.11), 7);
-    }
 
     // SU7-style electric sedan silhouette: layered luminous body panels, glazing, wheels and light signatures.
     // Coordinates use X for vehicle length, Y for height, and Z for width.
@@ -936,7 +931,7 @@ export class TreeParticles {
       }
       return 1.02;
     };
-    const bodyWidth = (x) => 1.12 + 0.38 * Math.sin(Math.PI * clamp((x + 5) / 10, 0, 1));
+    const bodyWidth = (x) => 1.56 + 0.34 * Math.sin(Math.PI * clamp((x + 5) / 10, 0, 1));
 
     // Main side skins and lower sill, dense enough to read as a glowing solid car at distance.
     for (let i = 0; i < n(42000); i++) {
@@ -950,7 +945,8 @@ export class TreeParticles {
         if (Math.abs(dx) < 0.79 && y < 0.80 + Math.sqrt(Math.max(0, 0.78 * 0.78 - dx * dx))) insideWheelArch = true;
       }
       if (insideWheelArch) continue;
-      const z = (rng.rand() < 0.5 ? -1 : 1) * (bodyWidth(x) + rng.normal(0, 0.018));
+      const sideBulge = 0.91 + 0.09 * Math.sin(Math.PI * clamp((y - 0.78) / Math.max(0.25, top - 0.78), 0, 1));
+      const z = (rng.rand() < 0.5 ? -1 : 1) * (bodyWidth(x) * sideBulge + rng.normal(0, 0.018));
       const role = rng.pick([0, 1, 2, 3], [0.40, 0.22, 0.28, 0.10]);
       add(x, y, z, role, rng.between(0.46, 1.0), 0.22, rng.between(0.045, 0.105), 1);
     }
@@ -961,14 +957,57 @@ export class TreeParticles {
       const z = rng.between(-bodyWidth(x), bodyWidth(x));
       add(x, top + rng.normal(0, 0.025), z, rng.pick([0, 1, 2], [0.38, 0.22, 0.40]), rng.between(0.52, 1.12), 0.18, rng.between(0.045, 0.10), 2);
     }
-    // Panoramic glass: inset side windows following the fastback roofline.
-    for (let i = 0; i < n(10500); i++) {
-      const x = rng.between(-2.05, 1.58);
-      const top = roofProfile(x) - 0.08;
-      const bottom = 1.58 + 0.035 * Math.cos(x * 1.4);
-      const y = rng.between(bottom, Math.max(bottom + 0.08, top));
-      const z = (rng.rand() < 0.5 ? -1 : 1) * (bodyWidth(x) * 0.985);
-      add(x, y, z, rng.pick([0, 2, 3], [0.25, 0.55, 0.20]), rng.between(0.65, 1.25), 0.1, rng.between(0.04, 0.09), 3);
+    // Dark panoramic roof glass and separately framed front/rear side windows.
+    for (const [left, right] of [[-2.15, -0.12], [0.10, 1.70]]) {
+      for (let i = 0; i < n(4900); i++) {
+        const x = rng.between(left, right);
+        const top = roofProfile(x) - 0.11;
+        const bottom = 1.58 + 0.035 * Math.cos(x * 1.4);
+        if (top <= bottom + 0.04) continue;
+        const y = rng.between(bottom, top);
+        const z = (rng.rand() < 0.5 ? -1 : 1) * (bodyWidth(x) * 0.965);
+        add(x, y, z, rng.pick([0, 3, 4], [0.24, 0.60, 0.16]), rng.between(0.30, 0.82), 0.12, rng.between(0.035, 0.072), 3);
+      }
+    }
+    // Curved windshield and rear hatch glazing, sampled as narrow luminous glass sheets.
+    for (let i = 0; i < n(6400); i++) {
+      const rearGlass = rng.rand() < 0.52;
+      const u = rng.between(0.08, 0.92);
+      const x = rearGlass ? -1.12 + u * 0.72 : 0.58 + u * 1.28;
+      const y = rearGlass ? 1.73 + u * 0.72 : 2.54 - u * 0.82;
+      const z = rng.between(-0.92, 0.92);
+      add(x, y + rng.normal(0, 0.018), z, rng.pick([0, 3, 4], [0.24, 0.58, 0.18]),
+        rng.between(0.34, 0.86), 0.1, rng.between(0.038, 0.074), 3);
+    }
+    // Slim pillars and four-door shut lines add real sedan proportions without a solid mesh.
+    for (const x of [-2.18, -0.10, 0.06, 1.72]) {
+      for (let i = 0; i < n(360); i++) {
+        const y = rng.between(1.60, Math.max(1.66, roofProfile(x) - 0.06));
+        const z = (rng.rand() < 0.5 ? -1 : 1) * bodyWidth(x) * 0.978;
+        add(x + rng.normal(0, 0.012), y, z, 2, rng.between(0.38, 0.82), 0.08,
+          rng.between(0.035, 0.062), 8);
+      }
+    }
+    for (const xDoor of [-1.78, 1.88]) {
+      for (let i = 0; i < n(620); i++) {
+        const y = rng.between(0.98, 1.55);
+        const z = (rng.rand() < 0.5 ? -1 : 1) * (bodyWidth(xDoor) + 0.028);
+        add(xDoor + rng.normal(0, 0.012), y, z, 2, rng.between(0.32, 0.70), 0.06,
+          rng.between(0.032, 0.058), 8);
+      }
+    }
+    // Flush door handles and small mirrors on both sides.
+    for (const side of [-1, 1]) {
+      for (const x of [-1.35, 1.30]) {
+        for (let i = 0; i < n(110); i++) {
+          add(x + rng.normal(0, 0.08), 1.55 + rng.normal(0, 0.018), side * 1.78,
+            4, rng.between(0.62, 1.0), 0.04, rng.between(0.035, 0.06), 2);
+        }
+      }
+      for (let i = 0; i < n(280); i++) {
+        add(-0.22 + rng.normal(0, 0.10), 1.72 + rng.normal(0, 0.05), side * 1.88,
+          2, rng.between(0.48, 0.88), 0.08, rng.between(0.045, 0.075), 11);
+      }
     }
     // Four detailed turbine wheels: luminous sidewall rings, spokes and hubs.
     for (const side of [-1, 1]) {
@@ -978,7 +1017,7 @@ export class TreeParticles {
           const a = rng.between(0, TAU);
           const ring = rng.rand() < 0.5 ? 0.55 : 0.70;
           const r = ring + rng.normal(0, 0.018);
-          add(wx + Math.cos(a) * r, 0.80 + Math.sin(a) * r, side * 1.49,
+          add(wx + Math.cos(a) * r, 0.80 + Math.sin(a) * r, side * 1.88,
             ring < 0.6 ? 3 : 2, rng.between(0.55, 1.08), 0.1, rng.between(0.045, 0.085), 1);
         }
         for (let spoke = 0; spoke < 5; spoke++) {
@@ -987,14 +1026,14 @@ export class TreeParticles {
             const r = rng.between(0.13, 0.57);
             const spread = (r - 0.13) * 0.10;
             const aa = a + rng.between(-spread, spread);
-            add(wx + Math.cos(aa) * r, 0.80 + Math.sin(aa) * r, side * 1.51,
+            add(wx + Math.cos(aa) * r, 0.80 + Math.sin(aa) * r, side * 1.90,
               2, rng.between(0.72, 1.2), 0.06, rng.between(0.055, 0.105), 2);
           }
         }
         for (let i = 0; i < n(700); i++) {
           const a = rng.between(0, TAU);
           const r = Math.sqrt(rng.rand()) * 0.14;
-          add(wx + Math.cos(a) * r, 0.80 + Math.sin(a) * r, side * 1.52, 4,
+          add(wx + Math.cos(a) * r, 0.80 + Math.sin(a) * r, side * 1.91, 4,
             rng.between(0.72, 1.2), 0.05, rng.between(0.045, 0.08), 2);
         }
       }
@@ -1003,9 +1042,9 @@ export class TreeParticles {
     for (let i = 0; i < n(4300); i++) {
       const x = rng.between(-4.95, -4.72);
       const y = 1.03 + rng.normal(0, 0.045);
-      add(x, y, rng.between(-0.94, 0.94), 4, rng.between(0.95, 1.5), 0.05, rng.between(0.07, 0.14), 2);
+      add(x, y, rng.between(-1.48, 1.48), 4, rng.between(0.95, 1.5), 0.05, rng.between(0.07, 0.14), 2);
       const hx = rng.between(4.55, 4.9);
-      add(hx, 1.10 + rng.normal(0, 0.04), rng.between(-1.0, 1.0), 1, rng.between(0.8, 1.35), 0.05, rng.between(0.06, 0.13), 2);
+      add(hx, 1.10 + rng.normal(0, 0.04), rng.between(-1.48, 1.48), 1, rng.between(0.8, 1.35), 0.05, rng.between(0.06, 0.13), 2);
     }
     // Fine contour traces accent the fastback roofline and beltline.
     for (let i = 0; i < n(6200); i++) {
